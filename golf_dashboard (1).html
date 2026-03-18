@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golf Performance Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a4a;
+    --green-light: #22a362;
+    --green-glow: rgba(34,163,98,0.15);
+    --gold: #c9a84c;
+    --gold-light: #e8c96d;
+    --dark: #0d0f0e;
+    --dark-2: #141714;
+    --dark-3: #1c201d;
+    --dark-4: #232826;
+    --border: rgba(255,255,255,0.07);
+    --border-green: rgba(34,163,98,0.25);
+    --text: #e8ede9;
+    --text-muted: #7a8c7e;
+    --text-dim: #3d4a3f;
+    --danger: #e05252;
+    --warning: #e08c3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BACKGROUND TEXTURE ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 10% 0%, rgba(26,122,74,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(201,168,76,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── SETUP SCREEN ─── */
+  #setup-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  #setup-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 30% 20%, rgba(26,122,74,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(201,168,76,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .setup-card {
+    background: var(--dark-3);
+    border: 1px solid var(--border-green);
+    border-radius: 2px;
+    padding: 52px 56px;
+    width: 520px;
+    max-width: 95vw;
+    position: relative;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 60px rgba(26,122,74,0.08);
+  }
+
+  .setup-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green-light), var(--gold), transparent);
+  }
+
+  .setup-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-bottom: 8px;
+  }
+
+  .setup-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .setup-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  .setup-section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    margin-top: 24px;
+  }
+
+  .setup-input {
+    width: 100%;
+    background: var(--dark-4);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .setup-input:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px var(--green-glow);
+  }
+
+  .role-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .role-btn {
+    flex: 1;
+    padding: 11px;
+    background: var(--dark-4);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text-muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .role-btn.active {
+    background: var(--green);
+    border-color: var(--green-light);
+    color: var(--text);
+  }
+
+  .setup-btn {
+    width: 100%;
+    margin-top: 28px;
+    padding: 14px;
+    background: var(--green);
+    border: none;
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .setup-btn:hover { background: var(--green-light); }
+  .setup-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .setup-error {
+    font-size: 13px;
+    color: var(--danger);
+    margin-top: 10px;
+    min-height: 18px;
+  }
+
+  .setup-hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 32px;
+    text-align: center;
+    line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+
+  .setup-hint a { color: var(--green-light); text-decoration: none; }
+
+  /* ─── APP SHELL ─── */
+  #app { display: none; position: relative; z-index: 1; min-height: 100vh; }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 60px;
+    background: rgba(13,15,14,0.95);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+  }
+
+  .topbar-brand {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .topbar-brand .dot {
+    width: 8px; height: 8px;
+    background: var(--green-light);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green-light);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .topbar-user {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar-badge {
+    background: var(--green);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 2px;
+  }
+
+  .topbar-badge.student { background: var(--gold); color: var(--dark); }
+
+  .logout-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .logout-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* ─── PAGE CONTAINER ─── */
+  .page { padding: 36px 40px; max-width: 1320px; margin: 0 auto; }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    margin-bottom: 36px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .page-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-bottom: 6px;
+  }
+
+  .page-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  /* ─── LOADING STATE ─── */
+  .loading-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    gap: 16px;
+  }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 2px solid var(--border-green);
+    border-top-color: var(--green-light);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── COACH ROSTER ─── */
+  .search-bar-wrap {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    background: var(--dark-3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    max-width: 380px;
+  }
+
+  .search-input:focus { border-color: var(--green-light); }
+  .search-input::placeholder { color: var(--text-dim); }
+
+  .roster-count {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+
+  .roster-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .roster-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .roster-table th:hover { color: var(--text); }
+  .roster-table th .sort-icon { margin-left: 4px; opacity: 0.4; }
+  .roster-table th.sorted .sort-icon { opacity: 1; color: var(--green-light); }
+
+  .roster-table td {
+    padding: 14px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .roster-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .roster-table tr { cursor: pointer; transition: background 0.1s; }
+
+  .student-name-cell {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .fault-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .fault-pill {
+    font-size: 10px;
+    font-weight: 600;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    border-radius: 2px;
+    background: rgba(224,82,82,0.15);
+    color: #e05252;
+    border: 1px solid rgba(224,82,82,0.25);
+  }
+
+  .sdi-score {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+  }
+
+  .sdi-score.high { color: var(--green-light); }
+  .sdi-score.mid { color: var(--gold); }
+  .sdi-score.low { color: var(--danger); }
+
+  .hcap-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ─── BACK BUTTON ─── */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s;
+    margin-bottom: 28px;
+  }
+
+  .back-btn:hover { color: var(--green-light); }
+
+  /* ─── STUDENT PROFILE ─── */
+  .profile-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .hero-stat {
+    background: var(--dark-3);
+    padding: 24px 28px;
+  }
+
+  .hero-stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .hero-stat-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .hero-stat-value.green { color: var(--green-light); }
+  .hero-stat-value.gold { color: var(--gold); }
+
+  .hero-stat-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ─── SECTION CARD ─── */
+  .section-card {
+    background: var(--dark-3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .section-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .section-card-header:hover { background: rgba(255,255,255,0.02); }
+
+  .section-card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-position-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    padding: 2px 8px;
+    background: var(--green-glow);
+    color: var(--green-light);
+    border: 1px solid var(--border-green);
+    border-radius: 2px;
+  }
+
+  .fault-count-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    background: rgba(224,82,82,0.12);
+    color: var(--danger);
+    border: 1px solid rgba(224,82,82,0.2);
+    border-radius: 2px;
+  }
+
+  .fault-count-tag.zero {
+    background: rgba(34,163,98,0.1);
+    color: var(--green-light);
+    border-color: var(--border-green);
+  }
+
+  .chevron {
+    color: var(--text-muted);
+    transition: transform 0.2s;
+    font-size: 12px;
+  }
+
+  .section-card.open .chevron { transform: rotate(180deg); }
+
+  .section-card-body {
+    display: none;
+    padding: 0;
+  }
+
+  .section-card.open .section-card-body { display: block; }
+
+  .fault-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fault-row:last-child { border-bottom: none; }
+
+  .fault-cell {
+    padding: 16px 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-right: 1px solid var(--border);
+  }
+
+  .fault-cell:last-child { border-right: none; }
+
+  .fault-cell-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .fault-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--danger);
+    margin-bottom: 4px;
+  }
+
+  .fault-desc { color: var(--text-muted); font-size: 13px; }
+  .fault-result { color: var(--warning); font-size: 13px; }
+  .fault-remedy { color: var(--green-light); font-size: 13px; }
+
+  /* ─── COLUMNS HEADER ─── */
+  .fault-cols-header {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--border-green);
+    background: rgba(34,163,98,0.04);
+  }
+
+  .fault-col-hdr {
+    padding: 8px 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-right: 1px solid var(--border);
+  }
+
+  .fault-col-hdr:last-child { border-right: none; }
+
+  /* ─── ACTION PLAN ─── */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .action-list-card {
+    background: var(--dark-3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .action-list-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .action-list-header .icon { font-size: 14px; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .action-item:last-child { border-bottom: none; }
+
+  .action-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text-dim);
+    min-width: 20px;
+    line-height: 1.2;
+  }
+
+  .action-empty {
+    padding: 20px;
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* ─── METRICS TRACKING ─── */
+  .metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .metrics-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-green);
+    background: rgba(34,163,98,0.04);
+  }
+
+  .metrics-table td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .metrics-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  .empty-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  /* ─── TABS ─── */
+  .profile-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .tab-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 12px 20px;
+    cursor: pointer;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--green-light); border-bottom-color: var(--green-light); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ─── PLAYER INFO GRID ─── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .info-cell {
+    background: var(--dark-3);
+    padding: 18px 20px;
+  }
+
+  .info-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .info-value {
+    font-size: 15px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ─── FADE IN ANIMATION ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.3s ease both; }
+
+  /* ─── FITNESS TABLE ─── */
+  .fitness-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .fitness-item {
+    background: var(--dark-3);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .fitness-item-name {
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .fitness-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .fitness-badge.pass { background: rgba(34,163,98,0.15); color: var(--green-light); border: 1px solid var(--border-green); }
+  .fitness-badge.fail { background: rgba(224,82,82,0.12); color: var(--danger); border: 1px solid rgba(224,82,82,0.2); }
+
+  /* ─── NO DATA ─── */
+  .no-sheet {
+    background: var(--dark-3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 48px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  .config-reminder {
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 2px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--gold);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .config-reminder code {
+    background: rgba(201,168,76,0.15);
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-family: monospace;
+    font-size: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .profile-hero { grid-template-columns: 1fr 1fr; }
+    .fault-row, .fault-cols-header { grid-template-columns: 1fr; }
+    .fault-cell { border-right: none; border-bottom: 1px solid var(--border); }
+    .fault-col-hdr { display: none; }
+    .action-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .fitness-grid { grid-template-columns: 1fr; }
+    .page { padding: 20px 16px; }
+    .topbar { padding: 0 16px; }
+    .setup-card { padding: 36px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SETUP / LOGIN SCREEN
+═══════════════════════════════════════ -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-logo">Golf Performance System</div>
+    <div class="setup-title">Dashboard</div>
+    <div class="setup-sub">Connect your workbook and sign in to continue</div>
+
+    <div id="config-section">
+      <div class="setup-section-label">Google Sheets ID</div>
+      <input class="setup-input" id="sheet-id-input" type="text"
+        placeholder="Paste your Spreadsheet ID here"
+        value="">
+      <div class="setup-section-label" style="margin-top:12px">Google Sheets API Key</div>
+      <input class="setup-input" id="api-key-input" type="text"
+        placeholder="Your Google API key">
+      <div style="font-size:12px; color:var(--text-dim); margin-top:8px; line-height:1.6;">
+        Find your Sheet ID in the URL: <code style="background:var(--dark-4);padding:2px 5px;border-radius:2px;font-size:11px;">.../spreadsheets/d/<strong>[ID]</strong>/edit</code>
+      </div>
+    </div>
+
+    <div class="setup-section-label">Sign In As</div>
+    <div class="role-toggle">
+      <button class="role-btn active" onclick="setRole('coach')" id="role-coach">Coach</button>
+      <button class="role-btn" onclick="setRole('student')" id="role-student">Student</button>
+    </div>
+
+    <div id="student-name-wrap" style="display:none; margin-top:12px;">
+      <div class="setup-section-label">Your Name (as it appears in the workbook)</div>
+      <input class="setup-input" id="student-name-input" type="text" placeholder="e.g. Brandon Evans">
+    </div>
+
+    <button class="setup-btn" onclick="handleLogin()">Enter Dashboard →</button>
+    <div class="setup-error" id="setup-error"></div>
+
+    <div class="setup-hint">
+      Make sure your Google Sheet is set to <strong>"Anyone with the link can view"</strong><br>
+      and you have a valid API key from <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a>.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════ -->
+<div id="app">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="dot"></div>
+      Golf Performance
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <span id="topbar-name">—</span>
+        <span class="topbar-badge" id="topbar-badge">Coach</span>
+      </div>
+      <button class="logout-btn" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Coach Roster View -->
+  <div id="coach-view" class="page" style="display:none">
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Coach Dashboard</div>
+        <div class="page-title">Student Roster</div>
+      </div>
+    </div>
+
+    <div id="coach-loading" class="loading-wrap">
+      <div class="spinner"></div>
+      <div class="loading-text">Loading student data…</div>
+    </div>
+
+    <div id="coach-content" style="display:none">
+      <div class="config-reminder" id="config-hint" style="display:none">
+        ⚠️ Each student needs their own workbook tab named with their name, or configure <code>STUDENT_SHEET_NAME</code> in the code below.
+        Currently reading from the sheet you configured.
+      </div>
+
+      <div class="search-bar-wrap">
+        <input class="search-input" id="search-input" placeholder="Search students…" oninput="filterRoster()">
+        <div class="roster-count" id="roster-count"></div>
+      </div>
+
+      <table class="roster-table" id="roster-table">
+        <thead>
+          <tr>
+            <th onclick="sortRoster('name')">Student <span class="sort-icon">↕</span></th>
+            <th onclick="sortRoster('handicap')">Handicap <span class="sort-icon">↕</span></th>
+            <th onclick="sortRoster('sdi')">SDI Score <span class="sort-icon">↕</span></th>
+            <th onclick="sortRoster('faults')">Faults Found <span class="sort-icon">↕</span></th>
+            <th>Top Fault Positions</th>
+            <th>Ball Flight</th>
+          </tr>
+        </thead>
+        <tbody id="roster-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Student Profile View -->
+  <div id="student-view" class="page" style="display:none">
+    <div id="student-loading" class="loading-wrap">
+      <div class="spinner"></div>
+      <div class="loading-text">Loading profile…</div>
+    </div>
+    <div id="student-content" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIGURATION — update these to match your sheet
+// ═══════════════════════════════════════════════════════
+
+// Sheet tab names as they appear in your workbook
+const SHEET_TABS = {
+  intake:       'Intake Form',
+  swingAssess:  'Swing Assessment',
+  actionPlan:   'YOUR Action Plan',
+  metrics:      'Swing Metric Tracking',
+  fitness:      'Fitness Assessment',
+};
+
+// Row ranges for each swing position in the Swing Assessment tab
+// [firstDataRow, lastDataRow] (1-indexed)
+const SWING_POSITIONS = [
+  { label: 'Setup',              tag: 'P1',  rows: [14, 21] },
+  { label: 'Takeaway',           tag: 'P2',  rows: [24, 31] },
+  { label: 'Lead Arm Parallel',  tag: 'P3',  rows: [34, 41] },
+  { label: 'Top of Backswing',   tag: 'P4',  rows: [44, 51] },
+  { label: 'Transition',         tag: 'P5',  rows: [54, 61] },
+  { label: 'Delivery Position',  tag: 'P6',  rows: [64, 71] },
+  { label: 'Impact',             tag: 'P7',  rows: [74, 81] },
+  { label: 'Post Impact',        tag: 'P8',  rows: [84, 91] },
+  { label: 'Follow Through',     tag: 'P9',  rows: [94, 101] },
+  { label: 'Finish',             tag: 'P10', rows: [104, 111] },
+];
+
+// Column letters for Swing Assessment data
+const SA_COLS = { fault: 'B', desc: 'C', result: 'D', remedy: 'E' };
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let STATE = {
+  role: 'coach',
+  studentName: '',
+  sheetId: '',
+  apiKey: '',
+  sheetData: {},   // cache: tabName -> 2D array of values
+  roster: [],
+  sortCol: 'name',
+  sortDir: 1,
+};
+
+// ═══════════════════════════════════════════════════════
+//  SETUP / LOGIN
+// ═══════════════════════════════════════════════════════
+function setRole(r) {
+  STATE.role = r;
+  document.getElementById('role-coach').classList.toggle('active', r === 'coach');
+  document.getElementById('role-student').classList.toggle('active', r === 'student');
+  document.getElementById('student-name-wrap').style.display = r === 'student' ? 'block' : 'none';
+}
+
+async function handleLogin() {
+  const sheetId = document.getElementById('sheet-id-input').value.trim();
+  const apiKey  = document.getElementById('api-key-input').value.trim();
+  const errEl   = document.getElementById('setup-error');
+  errEl.textContent = '';
+
+  if (!sheetId) { errEl.textContent = 'Please enter a Spreadsheet ID.'; return; }
+  if (!apiKey)  { errEl.textContent = 'Please enter an API key.'; return; }
+
+  if (STATE.role === 'student') {
+    const name = document.getElementById('student-name-input').value.trim();
+    if (!name) { errEl.textContent = 'Please enter your name.'; return; }
+    STATE.studentName = name;
+  }
+
+  STATE.sheetId = sheetId;
+  STATE.apiKey  = apiKey;
+
+  // Test connectivity
+  errEl.textContent = 'Connecting…';
+  try {
+    await fetchSheet(SHEET_TABS.intake);
+    errEl.textContent = '';
+  } catch(e) {
+    errEl.textContent = e.message || 'Could not connect.';
+    return;
+  }
+
+  // Launch app
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  const badge = document.getElementById('topbar-badge');
+  if (STATE.role === 'coach') {
+    document.getElementById('topbar-name').textContent = 'Coach';
+    badge.textContent = 'Coach';
+    badge.className = 'topbar-badge';
+    showCoachView();
+  } else {
+    document.getElementById('topbar-name').textContent = STATE.studentName;
+    badge.textContent = 'Student';
+    badge.className = 'topbar-badge student';
+    showStudentView(STATE.studentName);
+  }
+}
+
+function logout() {
+  STATE = { role:'coach', studentName:'', sheetId:'', apiKey:'', sheetData:{}, roster:[], sortCol:'name', sortDir:1 };
+  document.getElementById('setup-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('coach-view').style.display = 'none';
+  document.getElementById('student-view').style.display = 'none';
+  document.getElementById('setup-error').textContent = '';
+}
+
+// ═══════════════════════════════════════════════════════
+//  SHEETS API FETCH
+// ═══════════════════════════════════════════════════════
+async function fetchSheet(tabName) {
+  if (STATE.sheetData[tabName]) return STATE.sheetData[tabName];
+  const encoded = encodeURIComponent(tabName);
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${STATE.sheetId}/values/${encoded}?key=${STATE.apiKey}`;
+  let res;
+  try { res = await fetch(url); }
+  catch(networkErr) { throw new Error("Network error — check your internet connection."); }
+  const json = await res.json();
+  if (!res.ok) {
+    const status = res.status;
+    const msg = json?.error?.message || "";
+    if (status === 400) throw new Error("Bad request (400): " + (msg || "Check your Spreadsheet ID — make sure you copied just the ID, not the full URL."));
+    if (status === 403) throw new Error("Access denied (403): " + (msg || "Make sure the sheet sharing is set to Anyone with the link can view, AND your API key has Google Sheets API enabled in Google Cloud Console."));
+    if (status === 404) throw new Error("Not found (404): " + (msg || "Spreadsheet not found. Double-check your Spreadsheet ID."));
+    if (status === 429) throw new Error("Too many requests (429): API quota exceeded, try again in a moment.");
+    throw new Error("Error " + status + ": " + (msg || "Unknown error from Google Sheets API."));
+  }
+  const rows = json.values || [];
+  STATE.sheetData[tabName] = rows;
+  return rows;
+}
+
+// Get a cell value (1-indexed row, col letter)
+function getCell(rows, row, col) {
+  const r = rows[row - 1];
+  if (!r) return '';
+  const c = col.charCodeAt(0) - 65;
+  return (r[c] || '').toString().trim();
+}
+
+// col letter to 0-indexed
+function colIdx(letter) { return letter.charCodeAt(0) - 65; }
+
+// ═══════════════════════════════════════════════════════
+//  PARSE SWING ASSESSMENT
+// ═══════════════════════════════════════════════════════
+function parseSwingAssessment(rows) {
+  const positions = [];
+  for (const pos of SWING_POSITIONS) {
+    const faults = [];
+    for (let r = pos.rows[0]; r <= pos.rows[1]; r++) {
+      const fault  = getCell(rows, r, SA_COLS.fault);
+      const desc   = getCell(rows, r, SA_COLS.desc);
+      const result = getCell(rows, r, SA_COLS.result);
+      const remedy = getCell(rows, r, SA_COLS.remedy);
+      if (fault && fault !== 'Fault / Condition') {
+        faults.push({ fault, desc, result, remedy });
+      }
+    }
+    positions.push({ ...pos, faults });
+  }
+  return positions;
+}
+
+// ═══════════════════════════════════════════════════════
+//  PARSE INTAKE FORM
+// ═══════════════════════════════════════════════════════
+function parseIntake(rows) {
+  return {
+    name:       getCell(rows, 9,  'D') || getCell(rows, 9,  'C'),
+    phone:      getCell(rows, 9,  'H') || getCell(rows, 9,  'G'),
+    email:      getCell(rows, 11, 'D') || getCell(rows, 11, 'C'),
+    birthdate:  getCell(rows, 11, 'H') || getCell(rows, 11, 'G'),
+    height:     getCell(rows, 13, 'D') || getCell(rows, 13, 'C'),
+    weight:     getCell(rows, 13, 'H') || getCell(rows, 13, 'G'),
+    dexterity:  getCell(rows, 15, 'D') || getCell(rows, 15, 'C'),
+    yearsPlayed:getCell(rows, 17, 'D') || getCell(rows, 17, 'C'),
+    handicap:   getCell(rows, 31, 'D') || getCell(rows, 31, 'C'),
+    lowestHcap: getCell(rows, 32, 'D') || getCell(rows, 32, 'C'),
+    hcapTrend:  getCell(rows, 33, 'D') || getCell(rows, 33, 'C'),
+    lowestScore:getCell(rows, 35, 'D') || getCell(rows, 35, 'C'),
+    roundsPerWk:getCell(rows, 38, 'D') || getCell(rows, 38, 'C'),
+    ballFlight: getCell(rows, 31, 'H') || getCell(rows, 31, 'G'),
+    trajectory: getCell(rows, 32, 'H') || getCell(rows, 32, 'G'),
+    ballFlightI:getCell(rows, 36, 'H') || getCell(rows, 36, 'G'),
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  PARSE ACTION PLAN
+// ═══════════════════════════════════════════════════════
+function parseActionPlan(rows) {
+  // Swing items rows 3-6 (col B), Fitness items rows 8-11
+  const swing = [], fitness = [];
+  for (let r = 3; r <= 6; r++) {
+    const v = getCell(rows, r, 'B');
+    if (v && v !== '1 - ' && v !== '2 - ' && v !== '3 - ' && v !== '4 - ') swing.push(v);
+    else {
+      // value might be in col C
+      const c = getCell(rows, r, 'C') || getCell(rows, r, 'D');
+      if (c) swing.push(c);
+    }
+  }
+  for (let r = 8; r <= 11; r++) {
+    const v = getCell(rows, r, 'B');
+    if (v && !v.match(/^\d+ - $/)) fitness.push(v);
+    else {
+      const c = getCell(rows, r, 'C') || getCell(rows, r, 'D');
+      if (c) fitness.push(c);
+    }
+  }
+  return { swing, fitness };
+}
+
+// ═══════════════════════════════════════════════════════
+//  PARSE METRICS
+// ═══════════════════════════════════════════════════════
+function parseMetrics(rows) {
+  // Row 3 = headers, rows 4+ = data
+  const headers = rows[2] || [];
+  const data = [];
+  for (let i = 3; i < Math.min(rows.length, 30); i++) {
+    const row = rows[i];
+    if (!row || !row[0]) continue;
+    const entry = {};
+    headers.forEach((h, idx) => { entry[h] = row[idx] || ''; });
+    data.push(entry);
+  }
+  return { headers, data };
+}
+
+// ═══════════════════════════════════════════════════════
+//  SDI SCORE (from Fitness Assessment)
+// ═══════════════════════════════════════════════════════
+function parseSDI(rows) {
+  // SDI is in G3 in Fitness Assessment (row 3, col G)
+  const val = getCell(rows, 3, 'G') || getCell(rows, 2, 'G') || getCell(rows, 3, 'H');
+  const n = parseFloat(val);
+  return isNaN(n) ? null : Math.round(n);
+}
+
+// ═══════════════════════════════════════════════════════
+//  COACH VIEW — roster (single workbook = single student)
+// ═══════════════════════════════════════════════════════
+async function showCoachView() {
+  document.getElementById('coach-view').style.display = 'block';
+  document.getElementById('student-view').style.display = 'none';
+  document.getElementById('coach-loading').style.display = 'flex';
+  document.getElementById('coach-content').style.display = 'none';
+
+  try {
+    const [intakeRows, swingRows, fitRows] = await Promise.all([
+      fetchSheet(SHEET_TABS.intake),
+      fetchSheet(SHEET_TABS.swingAssess),
+      fetchSheet(SHEET_TABS.fitness),
+    ]);
+
+    const intake = parseIntake(intakeRows);
+    const positions = parseSwingAssessment(swingRows);
+    const sdi = parseSDI(fitRows);
+
+    const totalFaults = positions.reduce((s, p) => s + p.faults.length, 0);
+    const faultPositions = positions.filter(p => p.faults.length > 0).map(p => p.tag);
+
+    const student = {
+      name: intake.name || 'Student',
+      handicap: intake.handicap || '—',
+      sdi,
+      faults: totalFaults,
+      faultTags: faultPositions,
+      ballFlight: intake.ballFlight || '—',
+      intake,
+    };
+
+    STATE.roster = [student];
+    renderRoster();
+  } catch(e) {
+    console.error(e);
+    document.getElementById('coach-loading').innerHTML =
+      `<div class="empty-state"><div class="empty-icon">⚠️</div>Failed to load data. Check your Sheet ID and API key.</div>`;
+  }
+}
+
+function renderRoster() {
+  document.getElementById('coach-loading').style.display = 'none';
+  document.getElementById('coach-content').style.display = 'block';
+
+  const students = [...STATE.roster];
+  const dir = STATE.sortDir;
+
+  students.sort((a, b) => {
+    if (STATE.sortCol === 'name') return dir * a.name.localeCompare(b.name);
+    if (STATE.sortCol === 'handicap') return dir * (parseFloat(a.handicap) - parseFloat(b.handicap));
+    if (STATE.sortCol === 'sdi') return dir * ((b.sdi || 0) - (a.sdi || 0));
+    if (STATE.sortCol === 'faults') return dir * (b.faults - a.faults);
+    return 0;
+  });
+
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const filtered = q ? students.filter(s => s.name.toLowerCase().includes(q)) : students;
+
+  document.getElementById('roster-count').textContent = `${filtered.length} student${filtered.length !== 1 ? 's' : ''}`;
+
+  const tbody = document.getElementById('roster-body');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No students found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(s => {
+    const sdiClass = !s.sdi ? '' : s.sdi >= 80 ? 'high' : s.sdi >= 60 ? 'mid' : 'low';
+    const pills = s.faultTags.map(t => `<span class="fault-pill">${t}</span>`).join('');
+    return `<tr onclick="showStudentView('${esc(s.name)}')">
+      <td><div class="student-name-cell">${esc(s.name)}</div></td>
+      <td><div class="hcap-chip">${esc(s.handicap)}</div></td>
+      <td><div class="sdi-score ${sdiClass}">${s.sdi !== null ? s.sdi : '—'}</div></td>
+      <td><strong style="font-size:18px;font-family:'Barlow Condensed',sans-serif;">${s.faults}</strong></td>
+      <td><div class="fault-pills">${pills || '<span style="color:var(--text-dim);font-size:12px;">None found</span>'}</div></td>
+      <td style="color:var(--text-muted);font-size:13px;">${esc(s.ballFlight)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterRoster() { renderRoster(); }
+
+function sortRoster(col) {
+  if (STATE.sortCol === col) STATE.sortDir *= -1;
+  else { STATE.sortCol = col; STATE.sortDir = 1; }
+  renderRoster();
+}
+
+// ═══════════════════════════════════════════════════════
+//  STUDENT PROFILE VIEW
+// ═══════════════════════════════════════════════════════
+async function showStudentView(name) {
+  document.getElementById('coach-view').style.display = 'none';
+  document.getElementById('student-view').style.display = 'block';
+  document.getElementById('student-loading').style.display = 'flex';
+  document.getElementById('student-content').style.display = 'none';
+  document.getElementById('student-content').innerHTML = '';
+
+  try {
+    const [intakeRows, swingRows, apRows, metricsRows, fitRows] = await Promise.all([
+      fetchSheet(SHEET_TABS.intake),
+      fetchSheet(SHEET_TABS.swingAssess),
+      fetchSheet(SHEET_TABS.actionPlan),
+      fetchSheet(SHEET_TABS.metrics),
+      fetchSheet(SHEET_TABS.fitness),
+    ]);
+
+    const intake    = parseIntake(intakeRows);
+    const positions = parseSwingAssessment(swingRows);
+    const ap        = parseActionPlan(apRows);
+    const metrics   = parseMetrics(metricsRows);
+    const sdi       = parseSDI(fitRows);
+
+    const totalFaults = positions.reduce((s, p) => s + p.faults.length, 0);
+    const displayName = intake.name || name || 'Student';
+
+    renderStudentProfile({ displayName, intake, positions, ap, metrics, sdi, totalFaults });
+  } catch(e) {
+    console.error(e);
+    document.getElementById('student-loading').innerHTML =
+      `<div class="empty-state"><div class="empty-icon">⚠️</div>Failed to load student data.</div>`;
+  }
+}
+
+function renderStudentProfile({ displayName, intake, positions, ap, metrics, sdi, totalFaults }) {
+  document.getElementById('student-loading').style.display = 'none';
+  const el = document.getElementById('student-content');
+  el.style.display = 'block';
+
+  const sdiClass = !sdi ? '' : sdi >= 80 ? 'green' : sdi >= 60 ? 'gold' : '';
+
+  el.innerHTML = `
+    ${STATE.role === 'coach'
+      ? `<button class="back-btn" onclick="showCoachView()">← Back to Roster</button>` : ''}
+
+    <div class="page-header fade-up" style="animation-delay:0s">
+      <div>
+        <div class="page-eyebrow">Student Profile</div>
+        <div class="page-title">${esc(displayName)}</div>
+      </div>
+    </div>
+
+    <div class="profile-hero fade-up" style="animation-delay:0.05s">
+      <div class="hero-stat">
+        <div class="hero-stat-label">Handicap Index</div>
+        <div class="hero-stat-value">${esc(intake.handicap || '—')}</div>
+        <div class="hero-stat-sub">Trend: ${esc(intake.hcapTrend || '—')}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">SDI Score</div>
+        <div class="hero-stat-value ${sdiClass}">${sdi !== null ? sdi : '—'}</div>
+        <div class="hero-stat-sub">Smart Development Index</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">Faults Identified</div>
+        <div class="hero-stat-value" style="color:var(--danger)">${totalFaults}</div>
+        <div class="hero-stat-sub">Across ${positions.filter(p=>p.faults.length).length} positions</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">Ball Flight (Driver)</div>
+        <div class="hero-stat-value" style="font-size:20px">${esc(intake.ballFlight || '—')}</div>
+        <div class="hero-stat-sub">${esc(intake.trajectory || '')}</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="profile-tabs fade-up" style="animation-delay:0.1s">
+      <button class="tab-btn active" onclick="switchTab('swing')">Swing Assessment</button>
+      <button class="tab-btn" onclick="switchTab('action')">Action Plan</button>
+      <button class="tab-btn" onclick="switchTab('metrics')">Metric Tracking</button>
+      <button class="tab-btn" onclick="switchTab('player')">Player Info</button>
+    </div>
+
+    <!-- TAB: Swing Assessment -->
+    <div class="tab-panel active fade-up" id="tab-swing" style="animation-delay:0.15s">
+      ${renderSwingTab(positions)}
+    </div>
+
+    <!-- TAB: Action Plan -->
+    <div class="tab-panel" id="tab-action">
+      ${renderActionTab(ap)}
+    </div>
+
+    <!-- TAB: Metrics -->
+    <div class="tab-panel" id="tab-metrics">
+      ${renderMetricsTab(metrics)}
+    </div>
+
+    <!-- TAB: Player Info -->
+    <div class="tab-panel" id="tab-player">
+      ${renderPlayerTab(intake)}
+    </div>
+  `;
+}
+
+function renderSwingTab(positions) {
+  const withFaults = positions.filter(p => p.faults.length > 0);
+  const clean      = positions.filter(p => p.faults.length === 0);
+
+  let html = '';
+
+  if (!withFaults.length) {
+    html += `<div class="empty-state"><div class="empty-icon">✅</div>No swing faults recorded in this assessment.</div>`;
+  }
+
+  positions.forEach((pos, i) => {
+    const hasFaults = pos.faults.length > 0;
+    html += `
+      <div class="section-card ${hasFaults ? 'open' : ''}" id="pos-card-${i}">
+        <div class="section-card-header" onclick="toggleCard('pos-card-${i}')">
+          <div class="section-card-title">
+            <span class="section-position-tag">${esc(pos.tag)}</span>
+            ${esc(pos.label)}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="fault-count-tag ${!hasFaults ? 'zero' : ''}">${hasFaults ? pos.faults.length + ' fault' + (pos.faults.length>1?'s':'') : 'Clean'}</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="section-card-body">
+          ${hasFaults ? `
+            <div class="fault-cols-header">
+              <div class="fault-col-hdr">Fault / Condition</div>
+              <div class="fault-col-hdr">Description</div>
+              <div class="fault-col-hdr">Likely Result</div>
+              <div class="fault-col-hdr">Remedy / Opportunity</div>
+            </div>
+            ${pos.faults.map(f => `
+              <div class="fault-row">
+                <div class="fault-cell">
+                  <div class="fault-cell-label">Fault</div>
+                  <div class="fault-name">${esc(f.fault)}</div>
+                </div>
+                <div class="fault-cell">
+                  <div class="fault-cell-label">Description</div>
+                  <div class="fault-desc">${esc(f.desc) || '<span style="color:var(--text-dim)">—</span>'}</div>
+                </div>
+                <div class="fault-cell">
+                  <div class="fault-cell-label">Likely Result</div>
+                  <div class="fault-result">${esc(f.result) || '<span style="color:var(--text-dim)">—</span>'}</div>
+                </div>
+                <div class="fault-cell">
+                  <div class="fault-cell-label">Remedy</div>
+                  <div class="fault-remedy">${esc(f.remedy) || '<span style="color:var(--text-dim)">—</span>'}</div>
+                </div>
+              </div>
+            `).join('')}
+          ` : `<div class="action-empty">No faults recorded at this position.</div>`}
+        </div>
+      </div>
+    `;
+  });
+
+  return html;
+}
+
+function renderActionTab(ap) {
+  const renderItems = (items, label, icon) => {
+    const validItems = items.filter(Boolean);
+    return `
+      <div class="action-list-card">
+        <div class="action-list-header"><span class="icon">${icon}</span>${esc(label)}</div>
+        ${validItems.length
+          ? validItems.map((item, i) => `
+              <div class="action-item">
+                <span class="action-num">${i+1}</span>
+                <span>${esc(item)}</span>
+              </div>`).join('')
+          : `<div class="action-empty">No items recorded yet.</div>`}
+      </div>`;
+  };
+  return `
+    <div class="action-grid">
+      ${renderItems(ap.swing,   'Swing / Short Game Plan',   '⛳')}
+      ${renderItems(ap.fitness, 'Fitness / Mobility Plan',   '💪')}
+    </div>`;
+}
+
+function renderMetricsTab(metrics) {
+  if (!metrics.data.length) {
+    return `<div class="section-card"><div class="action-empty" style="padding:40px">No Trackman metric data recorded yet.</div></div>`;
+  }
+  const displayHeaders = metrics.headers.filter(Boolean).slice(0, 10);
+  return `
+    <div class="section-card">
+      <div class="section-card-header" style="cursor:default">
+        <div class="section-card-title">Full Swing Metric Tracking</div>
+        <span style="font-size:12px;color:var(--text-muted)">${metrics.data.length} session${metrics.data.length>1?'s':''}</span>
+      </div>
+      <div class="section-card-body" style="display:block;overflow-x:auto">
+        <table class="metrics-table">
+          <thead><tr>${displayHeaders.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${metrics.data.map(row => `
+              <tr>${displayHeaders.map(h => `<td>${esc(row[h] || '—')}</td>`).join('')}</tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderPlayerTab(intake) {
+  const fields = [
+    ['Name',             intake.name],
+    ['Email',            intake.email],
+    ['Phone',            intake.phone],
+    ['Birth Date',       intake.birthdate],
+    ['Height',           intake.height],
+    ['Weight',           intake.weight],
+    ['Dexterity',        intake.dexterity],
+    ['Years Played',     intake.yearsPlayed],
+    ['Handicap Index',   intake.handicap],
+    ['Lowest Handicap',  intake.lowestHcap],
+    ['Hcp Trend',        intake.hcapTrend],
+    ['Lowest Score',     intake.lowestScore],
+    ['Rounds / Week',    intake.roundsPerWk],
+    ['Ball Flight (D)',  intake.ballFlight],
+    ['Trajectory (D)',   intake.trajectory],
+    ['Ball Flight (I)',  intake.ballFlightI],
+  ];
+  return `
+    <div class="info-grid">
+      ${fields.map(([label, val]) => `
+        <div class="info-cell">
+          <div class="info-label">${esc(label)}</div>
+          <div class="info-value">${esc(val || '—')}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════
+function toggleCard(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const tabs = ['swing','action','metrics','player'];
+    b.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'tab-' + name);
+  });
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
